@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class PDF Links</title>
+<style>
+  :root {
+    --ink: #0E141B;
+    --panel: #18212C;
+    --edge: #2A3743;
+    --text: #E7EDF3;
+    --muted: #8798A8;
+    --accent: #46B8A8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 22px 16px 48px;
+    background: var(--ink); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 20px;
+  }
+  #search {
+    width: 100%; padding: 14px 16px; margin-bottom: 18px;
+    background: var(--panel); border: 1px solid var(--edge); border-radius: 12px;
+    color: var(--text); font: inherit; font-size: 16px;
+  }
+  #search::placeholder { color: var(--muted); }
+  #search:focus { outline: none; border-color: var(--accent); }
+  #grid {
+    display: grid; gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  }
+  a.cls {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 62px; padding: 10px;
+    background: var(--panel); border: 1px solid var(--edge); border-radius: 12px;
+    color: var(--text); text-decoration: none;
+    font-size: 17px; font-weight: 600; letter-spacing: .02em;
+    transition: border-color .15s ease, transform .08s ease;
+  }
+  a.cls:hover { border-color: var(--accent); color: var(--accent); }
+  a.cls:active { transform: scale(.97); }
+  #empty { color: var(--muted); font-size: 14px; display: none; padding: 8px 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Class PDF Links</h1>
+  <p class="sub" id="count"></p>
+
+  <input id="search" type="search" placeholder="Type a class — 3H, 5, A…" autocomplete="off">
+
+  <div id="grid"></div>
+  <p id="empty">No class matches that.</p>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   Paste your 65 classes here. Name first, then that class's /exec URL.
+   Keep the quotes and the comma at the end of each line.
+------------------------------------------------------------------ */
+const CLASSES = [
+  { name: "1A", url: "https://script.google.com/macros/s/AKfycbxrAWY3l-wyihK_9X9mA1wRgILrfJtqrsfP4RoScK9Ntd9ZzAtp9XgPdvMOgkcnP0mV/exec" },
+  { name: "1B", url: "https://script.google.com/macros/s/AKfycbwdLe9jKTtG11WQ1_VlfI1qR65QwGF2_khs85Xc_xSrOaVEahPnOMoY2fZQlTJTqUgTdw/exec" },
+  { name: "1C", url: "https://script.google.com/macros/s/AKfycbzAQmxXiStk3xRedSfUm7p9n9L_6E5mb5eHV8DNkNU36BdUAYsODf-97h2ScUxFd5XIVg/exec" },
+  { name: "1D", url: "https://script.google.com/macros/s/AKfycbwyK8NQm85-xq4HOpPCqZRtJRQ3bN5GiF2XKo5RxeOyZKwxsHPH-z_4-q8NxTLrEPvC/exec" },
+  { name: "1E", url: "https://script.google.com/macros/s/AKfycbx5ckdl-mcqfn3JPgjefWuMOhn1Jm9z2MyG93WpM_nvsPWBaNFWWB-xnBkQoDPMbgn3Tg/exec" },
+  { name: "1F", url: "https://script.google.com/macros/s/AKfycbyWQGHSDHCQgOkPCtPgvNGgMfGG18Q9xoC3bIvLq849Zhv-yeUIUwre1eZ7TMsBPXkL/exec" },
+  { name: "1G", url: "https://script.google.com/macros/s/AKfycbwYX0HZpQeokHfBJQi_IdpKiujPo2vqSsi7QaFa9z9jluVQRxwB48gTyFFetCI21Fc/exec" },
+  { name: "1H", url: "https://script.google.com/macros/s/AKfycbxhULW5LGacsz89yo4A1EvyOTyAwiuXoMoOvCdhalt98V_r_B-uLeWAhV5DRMX7X3ADGg/exec" },
+  { name: "2A", url: "https://script.google.com/macros/s/AKfycbyhT1BsFqokR-wwwdoT66rungOe3k_HY74UAOkTZYtlYEdaDExl9KJTx31xkfesajlv/exec" },
+  { name: "2B", url: "https://script.google.com/macros/s/AKfycbw4s17wXnl8vDAdC20hSAebX-PwFh6iRk07rlV2lqzxd-UXcpcaZnv6mJMGPzZY_g_f/exec" },
+  { name: "2C", url: "https://script.google.com/macros/s/AKfycbwIBPQTwzKAelaQ8mK5ZYyEp2nvhVftOw6OphpKu-_B3-vD5g01KVgGhJdcxFir7ArD2Q/exec" },
+  { name: "2D", url: "https://script.google.com/macros/s/AKfycbw5tdFGpLmCK61-S4FBxw8ZlPzLw7R69EmUjXCEpCURZkwwwEp9-huOv538GevJzmju/exec" },
+  { name: "2E", url: "https://script.google.com/macros/s/AKfycbz-szYQ8WJKldI7czwgDtweoqoJP7rtd-kmDqxAthg3JYOK_KenP77RFiu48lk3erGTow/exec" },
+  { name: "2F", url: "https://script.google.com/macros/s/AKfycbz6QiDTUd7qZ11XuSq0d5vHEFepC58rowVK00OxZ7EtgXp3BUAO2YtV3oP837ku_A/exec" },
+  { name: "2G", url: "https://script.google.com/macros/s/AKfycbxoBCJyCi_BECdN3imhoxNoE8Wrlx7t13DIqnymJsLsdFm1wbcpyOdSAvL1xc_5HNMH/exec" },
+  { name: "2H", url: "https://script.google.com/macros/s/AKfycbw0WYTqSs6CYONxsgeb5WxMJHkaR5Th7hqefYLE0gBri3IxoY9sWUGKP_0iWlLMucyZ/exec" },
+  { name: "3A", url: "https://script.google.com/macros/s/AKfycbxNldoam60qWnwXnC9Hv5u5xwhsVcnjumGC5jX0o8AV7F2iJX8qDh9dA7NQtPRPOsmT/exec" },
+  { name: "3B", url: "https://script.google.com/macros/s/AKfycbw19x99KkLloKicEoIX9hWozvkAKDiLI6xqDE_Xp3PjlJnx3FSgq_v0AEvehf8Kcgib/exec" },
+  { name: "3C", url: "https://script.google.com/macros/s/AKfycbwcHHkKp-VbUoH71CEJeHW0ibEn-Mqqa_pIQpVc3r4gk_nbaP_pkqlHizCxFJxh6GbH/exec" },
+  { name: "3D", url: "https://script.google.com/macros/s/AKfycbwhzvLBJqGK_x-swQgKis0qeu6zHRhzWJNc5iPL0QOpqUPEDmqlL_tXFx2HN_CDop1nog/exec" },
+  { name: "3E", url: "https://script.google.com/macros/s/AKfycbyTaFvNeK4bNB4qglC2jEvI7dckPzFv8l_KVqmkt7cQiUh-NIwnPB5blKB2Zm7ky-ok/exec" },
+  { name: "3F", url: "https://script.google.com/macros/s/AKfycbwjw4rbFwXJNqCHeeJa4_RJFJCUdeJpN89HSuik9ZPbrFTPzYQZ36wShiwIRQfvYukVxQ/exec" },
+  { name: "3G", url: "https://script.google.com/macros/s/AKfycbweJpH53sUlko2cCJIb5AwBakZqjSHTu8YuvbCcnuUQuP0iMQMDACR4eGoB_X-SrMIS/exec" },
+  { name: "3H", url: "https://script.google.com/macros/s/AKfycbx4iu1N4198sIlBV_A-rEpik94UfSeVSAvo9M9cgbu14buDPWWY9d45xv06zUdp45oW/exec" },
+  { name: "3I", url: "https://script.google.com/macros/s/AKfycbxFxV6zDXc2r47YHzpBcglUsNFdvYS3Fn67ieRJc93qhRgn4dyWlqH3JzZGUZefbUpebA/exec" },
+  { name: "4A", url: "https://script.google.com/macros/s/AKfycbza3pDjherxkVc0HrSIB49ntxkrfZ2J2RcIjT0D4ot4UYh8FULssfM5S2XawilPMQfF/exec" },
+  { name: "4B", url: "https://script.google.com/macros/s/AKfycbyRXXO_hfZi-mS8of7DSHuTfFBFA_jI04V9NsrPs_QELse6-wOTbIPpPPUEMiN3FxrK/exec" },
+  { name: "4C", url: "https://script.google.com/macros/s/AKfycbwtbhwRBhEs26uy_BT5Upz_C_jBPW-T06hqKtURKhS4Bu3utbhQoEDcpEG6a_H_-6L8/exec" },
+  { name: "4D", url: "https://script.google.com/macros/s/AKfycbyEpK-T_V1y4t4YurQpa66PWXbEeHBzXfYCAxFpbtOoYa2KNu8FN1Gho03k3e7opOq1/exec" },
+  { name: "4E", url: "https://script.google.com/macros/s/AKfycbzmnHGNtcPZl_c5gcNLULbRtrr9qO0NVgcxnt8-lnVEyaipKp8H7ef_U2MATROZutuOmQ/exec" },
+  { name: "4F", url: "https://script.google.com/macros/s/AKfycbzv3hW8ZjafBGnfbDSLSN1vasDDjzob9OAMqeP5KYrFcNDUxsrAeSg_zYxahtwWID_2/exec" },
+  { name: "4G", url: "https://script.google.com/macros/s/AKfycbzLvwBp3SfLwRNq7AqtiIAb5lps954cYTeCESh2fOnaSZUMsXnPkv_9Y_GYD3vUU5dBfA/exec" },
+  { name: "4H", url: "https://script.google.com/macros/s/AKfycbwVI7etjD1BnrdxH85YiAtqSFHwAY0MhSY7vtNcHr4YFjZuJ-6zKJpZyagVjc75ldi8eQ/exec" },
+  { name: "5A", url: "https://script.google.com/macros/s/AKfycby7p_cg4qNHcCHAf2oMKp25BncKURM9AwUtG8cqfIKKV2YAHqp75UooC7lMCIs9K8JrVg/exec" },
+  { name: "5B", url: "https://script.google.com/macros/s/AKfycbyiN6gais0XTYzzNrNqBANNeORnjWBK-Y4nOJmky1D3X6vz6Bt4M1uOq48TwOty6Sud/exec" },
+  { name: "5C", url: "https://script.google.com/macros/s/AKfycbwh64WZZAIc2lsForq1fQTHHuKYPi5ciUOIs0MBTTW_-iOz6LFU1j1cEupqHODAyp9w/exec" },
+  { name: "5D", url: "https://script.google.com/macros/s/AKfycbyfJJtxZcb9RuUI2HkY5c3fT2le1nNkKOxLp2fY71OXHbqKY-Ey9vmxuKMUoJq1gtu95w/exec" },
+  { name: "5E", url: "https://script.google.com/macros/s/AKfycbyLsfDkho3TvvB1-Xjhy4GzfPjk3PBNoobKG-BFwE4wVcKaKBSQ3-aFDqcNH2zgkEVt/exec" },
+  { name: "5F", url: "https://script.google.com/macros/s/AKfycbyJuhRpAl0Yh2tgi2ybyup82UQX0370zuaUfrrRRIcfI1X0hDVPtny9xxVcbqLgUaA/exec" },
+  { name: "5G", url: "https://script.google.com/macros/s/AKfycbwzNkqrdnQNfP8cE_oBruUfOGkavvLWBOdF5TnehwxVOX4s2J2A1FaDAEoA2aW8NkZqeg/exec" },
+  { name: "5H", url: "https://script.google.com/macros/s/AKfycbxpkXtdEVBQDVPIW4DAm7lcQ-6sr3Qtdj7OZljp1enDvUzbRfr-NSzCYSVgvstSRaRk/exec" },
+  { name: "5I", url: "https://script.google.com/macros/s/AKfycbyKiOaw7JCLsjgkPSMxZMBa9eFgmwW_gdaxPs7tKFjoN0p6JFDh2n0lNU43OcHrIeiHbg/exec" },
+  { name: "6A", url: "https://script.google.com/macros/s/AKfycbwRVbODVX0j6o0L0a05W7ejVPQYlu-JWmyiZMopmYvSbEbgGfK_4ylK11cD1lOalYJ5/exec" },
+  { name: "6B", url: "https://script.google.com/macros/s/AKfycbzHkrtA4aU5Yz7L70c7AAxoQrAMpWzKcfm4_FGTlJS2sojvnvVdN37dV3DZNjNUfgwk/exec" },
+  { name: "6C", url: "https://script.google.com/macros/s/AKfycby_zQzxxmtLcXGhnX-cTcP1RJkzrU7L7db9iK_Z5Q-iyHk1iRwpxGlVxIiFmxoJcnzd/exec" },
+  { name: "6D", url: "https://script.google.com/macros/s/AKfycbz5viFNxhcC0rgKjTN_-ZJC6DyWgWc0X4ebRpWEa6SvTUmphntHI82gLBLLrXXlFaxS/exec" },
+  { name: "6E", url: "https://script.google.com/macros/s/AKfycbzVwv034drLxd_jMuWoG2y6RiNOmlTTrDVUITHAZUJ2miH-xzEeVSkdmJQMDGC4u9ngAQ/exec" },
+  { name: "6F", url: "https://script.google.com/macros/s/AKfycbyk35LYha0v4PWSqiKsg5x8-EozPQE545jYoaDtBm72jWaNcrlqgNMMKS4wuaV2UPg8sg/exec" },
+  { name: "6G", url: "https://script.google.com/macros/s/AKfycbws9kUzaQmzuEgvHfksFee_GynSk3ozvey6LvNpjpJvvUrIa859Q6JVD8f432X0iNsY0w/exec" },
+  { name: "6H", url: "https://script.google.com/macros/s/AKfycbx369ifNILhcqHdeUCYLRiyaT27Rl_nFwAmPZm_vKwbE9-R1CbG5pRghYoNFPBgqtTDIA/exec" },
+  { name: "6I", url: "https://script.google.com/macros/s/AKfycbx-9MxebQnkC6e0El-9oN10DdvsXmdr_IBaGnkCheazfifHl5bxMDRSAciQihpIcmniww/exec" },
+  { name: "6J", url: "https://script.google.com/macros/s/AKfycbypdpmAJ8-jDVSA-xlatuQ8iUXn2BU19hvuHo_n1x30rhlVmWCgoDzrjxtbkswqHQ61/exec" },
+  { name: "6K", url: "https://script.google.com/macros/s/AKfycbyyi5oeihSGdM7sBQb57Uej276TAZVlrRNoX_kkxraF_R9pQlzyweYZch1gGz48q3s2jA/exec" },
+  { name: "6L", url: "https://script.google.com/macros/s/AKfycby5WtgZWq3k7S7sabXYItemlL15sZTt21pcjTrduTQWtwJxW49-BAG99qUNvgwioBCA6g/exec" },
+  { name: "7A", url: "https://script.google.com/macros/s/AKfycbx93G6ytJUiHIiS2tmUnsV2-EMWEhtNLbNMMEFaHMEF-OVswIn4EhH-BDY8zCgKWilW3g/exec" },
+  { name: "7B", url: "https://script.google.com/macros/s/AKfycbx6BLiL278DbNlNPYbrpIqReaKJAtDq4kj-YmkO62xjHc-tVskYZMBQe2khV1xEjMAw/exec" },
+  { name: "7C", url: "https://script.google.com/macros/s/AKfycbzvHILrfGCaxasUd1C4QOSHz6TaQ1TtCAWiVbFbfQe0PnquTGWh4pzeaSPblQcCpwQp/exec" },
+  { name: "7D", url: "https://script.google.com/macros/s/AKfycbyDkx1Ag6GvzcTtte3Y0s-Uqz486yxlF2qqsQ6xYYtmc1mW6KTIMU9MpTs7EQ0PeNOTdw/exec" },
+  { name: "7E", url: "https://script.google.com/macros/s/AKfycbzVtaJZkKMiFBc0654_UNYxI5Y1sFndmpsfBwsqd7s3FVnliENGnhV9Y4xQPqUg31XW/exec" },
+  { name: "7F", url: "https://script.google.com/macros/s/AKfycbxdsuriZVrbwtuv4WTGR4EnMMGqAYBPtmmttGhoNvAygC3Zvgxhh_rXHfvXoJxWQKnQ/exec" },
+  { name: "7G", url: "https://script.google.com/macros/s/AKfycbz6v1t5Q_sYebABktbrtOa36xzzU-rw3F2q3-qeoae6YK0xy4y83yXM2epqtr7yKj9a/exec" },
+  { name: "7H", url: "https://script.google.com/macros/s/AKfycbzym6n5Limc3t6_fdoXcAQ6-AmCrVMVVygYOLjAr7FMUp8k1aucFaZwZgiwgj6SIpA09A/exec" },
+  { name: "7I", url: "https://script.google.com/macros/s/AKfycbzym6n5Limc3t6_fdoXcAQ6-AmCrVMVVygYOLjAr7FMUp8k1aucFaZwZgiwgj6SIpA09A/exec" },
+  { name: "7J", url: "https://script.google.com/macros/s/AKfycby7LVZibZyxAqI-Ag3F60mqQQeqE2nI5wtIzsvRPOdYAHF63DTlVEzrl_eabX74GrIv/exec" },
+  { name: "7K", url: "https://script.google.com/macros/s/AKfycbwhbBoqFqYACxjU0zNyULq_kMR2Dq5grKnbj2giNvbEZsV1RJZENzQfTu3Vb-XG-m55/exec" }
+ 
+];
+
+const grid = document.getElementById('grid');
+const empty = document.getElementById('empty');
+const search = document.getElementById('search');
+
+document.getElementById('count').textContent = CLASSES.length + ' classes';
+
+function render(filter) {
+  const q = (filter || '').trim().toLowerCase();
+  grid.innerHTML = '';
+  let shown = 0;
+
+  CLASSES.forEach(function (c) {
+    if (q && c.name.toLowerCase().indexOf(q) === -1) return;
+    const a = document.createElement('a');
+    a.className = 'cls';
+    a.href = c.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = c.name;
+    grid.appendChild(a);
+    shown++;
+  });
+
+  empty.style.display = shown ? 'none' : 'block';
+}
+
+search.addEventListener('input', function () { render(search.value); });
+render('');
+</script>
+</body>
+</html>
